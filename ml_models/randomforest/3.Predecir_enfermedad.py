@@ -2,8 +2,10 @@ import pandas as pd
 import joblib
 import streamlit as st # pip install streamlit
 import os
+from pathlib import Path
 import plotly.graph_objects as go   # pip install plotly
 
+BASE = Path(__file__).parent
 os.system("cls" if os.name == "nt" else "clear")
 
 st.set_page_config(page_title="Diagnóstico Clínico IA", page_icon="🩺", layout="wide")
@@ -19,7 +21,7 @@ st.markdown("""
 
 @st.cache_resource
 def load_model():
-    return joblib.load("ml_models/randomforest/models/modelo_random_forest_ampliado.pkl")
+    return joblib.load(BASE / "models" / "modelo_random_forest_ampliado.pkl")
 
 model = load_model()
 features = model.feature_names_in_  # Lista de 34 columnas

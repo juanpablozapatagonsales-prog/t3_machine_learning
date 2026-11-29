@@ -1,7 +1,8 @@
 import numpy as np
 import pandas as pd
-import os
+from pathlib import Path
 
+BASE = Path(__file__).parent
 np.random.seed(42)
 
 ENFERMEDADES = ["infarto", "neumonia", "gripe", "ansiedad", "gastroenteritis"]
@@ -222,8 +223,9 @@ for _ in range(n_registros):
 df = pd.DataFrame(datos)
 
 # Guardar
-os.makedirs("ml_models/randomforest/data/", exist_ok=True)
-df.to_csv("ml_models/randomforest/data/dataset_medico_ampliado.csv", index=False)
+data_dir = BASE / "data"
+data_dir.mkdir(parents=True, exist_ok=True)
+df.to_csv(data_dir / "dataset_medico_ampliado.csv", index=False)
 
 print(f"✅ Dataset generado con {len(df)} registros y {len(df.columns)} columnas.")
 print("\n primeras filas:")

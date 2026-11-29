@@ -1,11 +1,13 @@
 import os
 import pandas as pd
+from pathlib import Path
 from sklearn.model_selection import train_test_split # pip install scikit-learn
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import classification_report, confusion_matrix
 import joblib
 import subprocess
 
+BASE = Path(__file__).parent
 subprocess.run("cls" if os.name == "nt" else "clear", shell=True)
 
 def log(title):
@@ -18,7 +20,7 @@ try:
     # 1. CARGA DEL DATASET AMPLIADO
     # =========================
     log("1. CARGA DEL DATASET AMPLIADO")
-    df = pd.read_csv("ml_models/randomforest/data/dataset_medico_ampliado.csv")
+    df = pd.read_csv(BASE / "data" / "dataset_medico_ampliado.csv")
     print(f"✔ Dataset cargado: {df.shape[0]} filas, {df.shape[1]} columnas")
 
     # =========================
@@ -76,13 +78,13 @@ try:
     # =========================
     log("6. GUARDANDO MODELO")
     subprocess.run("cls" if subprocess.os.name == "nt" else "clear", shell=True)
-    os.makedirs("ml_models/randomforest/models", exist_ok=True)
-    modelo_path = "ml_models/randomforest/models/modelo_random_forest_ampliado.pkl"
+    modelo_path = BASE / "models" / "modelo_random_forest_ampliado.pkl"
+    modelo_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, modelo_path)
     print(f"💾 Modelo guardado en: {modelo_path}")
 
 except FileNotFoundError:
     log("ERROR")
-    print("❌ No se encontró 'ml_models/randomforest/data/dataset_medico_ampliado.csv'")
+    print(f"❌ No se encontró '{BASE / 'data' / 'dataset_medico_ampliado.csv'}'")
     print("👉 Ejecuta primero '1.Crear_Dataset_Mejorado.py'")
     exit(1)
