@@ -2,9 +2,9 @@ import math
 
 import requests
 from django.shortcuts import render
+from django.conf import settings
 
-API_URL = "http://127.0.0.1:8001/predecir"
-
+API_URL = f"{settings.BACKEND_URL.rstrip('/')}/predecir"
 
 def inicio(request):
     resultado = None
@@ -23,15 +23,14 @@ def inicio(request):
                     respuesta = requests.post(
                         API_URL,
                         json={"superficie_m2": m2},
-                        timeout=5,
+                        timeout=30,
                     )
                     respuesta.raise_for_status()
                     datos = respuesta.json()
                     precio = float(datos["precio_estimado_cop"])
-                except requests.RequestException:
+                except requests.RequestException as e:
                     error = (
-                        "No se pudo obtener una predicción. Comprueba que la API "
-                        "esté encendida en el puerto 8001."
+                        f"No se pudo obtener una predicción: {e}"
                     )
                 except (KeyError, TypeError, ValueError):
                     error = "La API devolvió una respuesta inválida."

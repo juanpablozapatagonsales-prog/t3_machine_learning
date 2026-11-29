@@ -56,7 +56,6 @@ staticfiles/
 
 # ML artifacts and datasets
 *.joblib
-*.pkl
 *.pickle
 *.h5
 *.onnx
@@ -64,7 +63,7 @@ staticfiles/
 *.pth
 wandb/
 mlruns/
-
+!ml_models/randomforest/models/*.pkl
 # Node.js
 node_modules/
 npm-debug.log*
@@ -94,3 +93,6 @@ desktop.ini
 *.swp
 *.swo
 *~
+package-lock.json
+package.json
+.gitignore

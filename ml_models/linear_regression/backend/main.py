@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 import joblib
 import numpy as np
+from fastapi.middleware.cors import CORSMiddleware
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "model" / "linear_model.joblib"
 ml_models: dict = {}
@@ -29,3 +30,6 @@ async def predecir(datos: ViviendaEntrada):
         "superficie_m2": datos.superficie_m2,
         "precio_estimado_cop": round(prediccion, 2),
     }
+
+app.add_middleware(CORSMiddleware, allow_origins=["*"],
+    allow_methods=["*"], allow_headers=["*"])
