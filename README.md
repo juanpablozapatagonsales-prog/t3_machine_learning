@@ -12,12 +12,8 @@ Incluye notebooks y aplicaciones con FastAPI, Django, Streamlit, Telegram y Vite
 
 ### Regresión lineal
 
-- Frontend Django: pendiente; no hay URL pública registrada en los archivos.
-- API FastAPI: pendiente; no hay URL pública registrada en los archivos.
-
-### Chatbot
-
-- Bot de Telegram: pendiente; no hay nombre de usuario ni URL pública registrados en el código.
+- Frontend Django: myfistfrontinrailway.up.railway.app
+- API FastAPI: pmyfirstbackinrailway.up.railway.app
 
 ### Random forest
 
