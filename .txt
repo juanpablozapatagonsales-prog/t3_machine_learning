@@ -1,2 +1,0 @@
-despliegues pendientes
-ramdonforest streamlit

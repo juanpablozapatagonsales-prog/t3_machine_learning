@@ -1,0 +1,2 @@
+crear el frontend para el detector de camaras
+crear el chatbot de telegram con los paranetros que se dan en el sites y mostar el chatbot desde el celular

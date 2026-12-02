@@ -46,6 +46,7 @@ db.sqlite3-journal
 media/
 staticfiles/
 
+
 # Environment and secrets
 .env
 .env.*
@@ -93,6 +94,6 @@ desktop.ini
 *.swp
 *.swo
 *~
-package-lock.json
-package.json
-.gitignore
+
+# Deployment
+.vercel/
