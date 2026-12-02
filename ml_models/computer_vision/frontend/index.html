@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Detecta rostros en imágenes o en directo con la cámara y consulta sus coordenadas."
+    >
+    <meta name="theme-color" content="#f4f7fb">
+    <title>Detector facial | Imágenes y cámara en vivo</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    >
+    <link rel="stylesheet" href="./css/styles.css">
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <a class="visually-hidden-focusable p-2" href="#main-content">
+      Saltar al contenido principal
+    </a>
+
+    <header class="site-header py-3">
+      <div class="container">
+        <p class="mb-0 fw-semibold">Visión artificial · OpenCV</p>
+      </div>
+    </header>
+
+    <main id="main-content" class="container py-4 py-lg-5">
+      <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+          <div class="mb-4">
+            <h1 class="display-5 fw-bold">Detector facial</h1>
+            <p class="text-muted-custom mb-0">
+              Detecta rostros en una imagen o utiliza la cámara de este dispositivo.
+            </p>
+          </div>
+
+          <div
+            class="btn-group mode-switch mb-4"
+            role="group"
+            aria-label="Modo de detección"
+          >
+            <button
+              id="image-mode-button"
+              class="btn btn-primary"
+              type="button"
+              aria-pressed="true"
+              aria-controls="image-mode-panel"
+            >
+              Detección por imagen
+            </button>
+            <button
+              id="camera-mode-button"
+              class="btn btn-outline-primary"
+              type="button"
+              aria-pressed="false"
+              aria-controls="camera-mode-panel"
+            >
+              Cámara en vivo
+            </button>
+          </div>
+
+          <div id="image-mode-panel">
+            <div
+              id="error-alert"
+              class="alert alert-danger"
+              role="alert"
+              hidden
+            >
+              <span id="error-message"></span>
+            </div>
+
+            <section
+              id="drop-zone"
+              class="app-card upload-zone p-3 p-md-4 mb-4"
+              aria-labelledby="upload-heading"
+              aria-describedby="upload-help"
+              tabindex="0"
+            >
+              <h2 id="upload-heading" class="h4">Selecciona una imagen</h2>
+              <p id="upload-help" class="text-muted-custom">
+                Formatos JPEG, PNG o WEBP. Tamaño máximo: 10 MB. También puedes
+                arrastrar y soltar el archivo en esta zona.
+              </p>
+              <label class="visually-hidden" for="image-file">Archivo de imagen</label>
+              <input
+                id="image-file"
+                class="visually-hidden"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+              >
+              <div class="upload-actions d-flex flex-wrap gap-2">
+                <button id="choose-file" class="btn btn-primary" type="button">
+                  Elegir imagen
+                </button>
+                <button
+                  id="clear-selection"
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  disabled
+                >
+                  Limpiar
+                </button>
+              </div>
+              <p id="file-name" class="mb-0 mt-3 fw-semibold" aria-live="polite">
+                Ninguna imagen seleccionada
+              </p>
+            </section>
+
+            <p
+              id="live-status"
+              class="status-success p-3 mb-4"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              Selecciona o arrastra una imagen para empezar.
+            </p>
+
+            <section
+              id="preview-section"
+              class="app-card p-3 p-md-4 mb-4"
+              aria-labelledby="preview-heading"
+              aria-busy="false"
+            >
+              <h2 id="preview-heading" class="h4">Vista previa</h2>
+              <div class="preview-frame">
+                <p id="preview-empty" class="preview-empty mb-0">
+                  La imagen y los recuadros detectados aparecerán aquí.
+                </p>
+                <canvas id="preview-canvas" hidden>
+                  La vista previa se muestra en un canvas.
+                </canvas>
+              </div>
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <button
+                  id="detect-faces"
+                  class="btn btn-primary"
+                  type="button"
+                  disabled
+                >
+                  <span
+                    id="detect-spinner"
+                    class="spinner-border spinner-border-sm me-2"
+                    role="status"
+                    aria-label="Analizando imagen"
+                    hidden
+                  ></span>
+                  <span id="detect-button-label">Detectar rostros</span>
+                </button>
+                <button
+                  id="cancel-detection"
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  aria-label="Cancelar la detección actual"
+                  hidden
+                >
+                  Cancelar detección
+                </button>
+              </div>
+            </section>
+
+            <section
+              id="results-section"
+              class="app-card p-3 p-md-4"
+              aria-labelledby="results-heading"
+              aria-busy="false"
+              hidden
+            >
+              <h2 id="results-heading" class="h4">Resultados</h2>
+              <p id="result-summary" aria-live="polite" aria-atomic="true"></p>
+
+              <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-4">
+                  <div class="metric-card p-3">
+                    <h3 class="h6">Rostros detectados</h3>
+                    <p id="face-count" class="metric-value mb-0">—</p>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-4">
+                  <div class="metric-card p-3">
+                    <h3 class="h6">Dimensiones</h3>
+                    <p id="image-dimensions" class="metric-value mb-0">—</p>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-4">
+                  <div class="metric-card p-3">
+                    <h3 class="h6">Tiempo de respuesta</h3>
+                    <p id="request-duration" class="metric-value mb-0">—</p>
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="h5">Coordenadas de los rostros</h3>
+              <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                  <caption class="visually-hidden">
+                    Coordenadas y dimensiones de cada rostro detectado
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">N.º</th>
+                      <th scope="col">X</th>
+                      <th scope="col">Y</th>
+                      <th scope="col">Ancho</th>
+                      <th scope="col">Alto</th>
+                    </tr>
+                  </thead>
+                  <tbody id="face-rows"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div id="camera-mode-panel" hidden>
+            <section
+              class="app-card p-3 p-md-4 mb-4"
+              aria-labelledby="camera-heading"
+            >
+              <h2 id="camera-heading" class="h4">Detección con cámara</h2>
+              <p class="text-muted-custom">
+                La cámara permanece en este navegador. Se envían fotogramas JPEG
+                reducidos al backend para analizarlos secuencialmente.
+              </p>
+
+              <div
+                id="camera-error"
+                class="alert alert-danger"
+                role="alert"
+                hidden
+              >
+                <span id="camera-error-message"></span>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-md-6">
+                  <label class="form-label" for="camera-device">
+                    Cámara disponible
+                  </label>
+                  <select id="camera-device" class="form-select">
+                    <option value="">Usar la preferencia de cámara</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label" for="camera-facing">
+                    Cámara frontal o trasera
+                  </label>
+                  <select id="camera-facing" class="form-select">
+                    <option value="user">Frontal</option>
+                    <option value="environment">Trasera</option>
+                  </select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <label class="form-label" for="processing-fps">
+                    Límite de captura
+                  </label>
+                  <select id="processing-fps" class="form-select">
+                    <option value="2">2 FPS</option>
+                    <option value="5" selected>5 FPS</option>
+                    <option value="10">10 FPS</option>
+                  </select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <label class="form-label" for="scale-factor">
+                    Sensibilidad (scaleFactor)
+                  </label>
+                  <input
+                    id="scale-factor"
+                    class="form-control"
+                    type="number"
+                    min="1.1"
+                    max="1.3"
+                    step="0.1"
+                    value="1.1"
+                  >
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <label class="form-label" for="min-neighbors">
+                    Vecinos mínimos (minNeighbors)
+                  </label>
+                  <input
+                    id="min-neighbors"
+                    class="form-control"
+                    type="number"
+                    min="3"
+                    max="8"
+                    step="1"
+                    value="5"
+                  >
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <label class="form-label" for="min-face-size">
+                    Tamaño mínimo del rostro (px)
+                  </label>
+                  <input
+                    id="min-face-size"
+                    class="form-control"
+                    type="number"
+                    min="20"
+                    max="200"
+                    step="10"
+                    value="40"
+                  >
+                </div>
+              </div>
+
+              <fieldset class="mb-3">
+                <legend class="fs-6 fw-semibold">Opciones visuales</legend>
+                <div class="row g-2">
+                  <div class="col-12 col-sm-4">
+                    <div class="form-check">
+                      <input
+                        id="show-boxes"
+                        class="form-check-input"
+                        type="checkbox"
+                        checked
+                      >
+                      <label class="form-check-label" for="show-boxes">
+                        Mostrar recuadros
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-4">
+                    <div class="form-check">
+                      <input
+                        id="show-labels"
+                        class="form-check-input"
+                        type="checkbox"
+                        checked
+                      >
+                      <label class="form-check-label" for="show-labels">
+                        Mostrar etiquetas y contador
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-4">
+                    <div class="form-check">
+                      <input
+                        id="mirror-preview"
+                        class="form-check-input"
+                        type="checkbox"
+                        checked
+                      >
+                      <label class="form-check-label" for="mirror-preview">
+                        Espejo horizontal
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="d-flex flex-wrap gap-2">
+                <button id="start-camera" class="btn btn-primary" type="button">
+                  Iniciar cámara
+                </button>
+                <button
+                  id="stop-camera"
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  disabled
+                >
+                  Detener cámara
+                </button>
+              </div>
+            </section>
+
+            <section
+              id="camera-live-section"
+              class="app-card p-3 p-md-4"
+              aria-labelledby="live-preview-heading"
+              aria-busy="false"
+            >
+              <h2 id="live-preview-heading" class="h4">Vista en vivo</h2>
+              <p
+                id="camera-status"
+                class="status-success p-3"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                La cámara está detenida.
+              </p>
+              <div class="live-stage mb-3">
+                <p id="camera-placeholder" class="preview-empty mb-0">
+                  Inicia la cámara para ver la transmisión y las detecciones.
+                </p>
+                <video
+                  id="live-video"
+                  class="live-video"
+                  width="640"
+                  height="480"
+                  muted
+                  playsinline
+                  aria-label="Vista previa de la cámara en vivo"
+                  hidden
+                ></video>
+                <canvas id="live-overlay" aria-hidden="true" hidden></canvas>
+              </div>
+              <p
+                id="live-face-count"
+                class="live-face-count fw-semibold"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                Esperando detección de rostros.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <button
+                  id="take-snapshot"
+                  class="btn btn-primary"
+                  type="button"
+                  disabled
+                >
+                  Capturar y descargar foto
+                </button>
+                <button
+                  id="send-snapshot"
+                  class="btn btn-outline-primary"
+                  type="button"
+                  disabled
+                >
+                  Analizar captura como imagen
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer py-3">
+      <div class="container">
+        <p class="text-muted-custom small mb-0">
+          Los fotogramas se envían al servidor para su análisis y no se guardan
+          en archivos temporales.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
