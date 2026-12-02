@@ -12,19 +12,12 @@ Incluye notebooks y aplicaciones con FastAPI, Django, Streamlit, Telegram y Vite
 
 ### Regresión lineal
 
-- Frontend Django: myfistfrontinrailway.up.railway.app
-- API FastAPI: pmyfirstbackinrailway.up.railway.app
+- Frontend Django: [https://myfistfrontinrailway.up.railway.app](https://myfistfrontinrailway.up.railway.app)
+- API FastAPI: [https://pmyfirstbackinrailway.up.railway.app](https://pmyfirstbackinrailway.up.railway.app)
 
 ### Random forest
 
-- Aplicación Streamlit: pendiente; no hay URL pública registrada en los archivos.
-
-### Carga de datos
-
-- No hay un servicio desplegado ni una URL pública registrada; contiene notebooks locales.
-
-Las URLs de computer vision aparecen en el README de ese módulo. Su disponibilidad
-no se comprobó.
+- Aplicación Streamlit: [https://myfirstappinmachinelearning.streamlit.app](https://myfirstappinmachinelearning.streamlit.app)
 
 ## Estructura
 
