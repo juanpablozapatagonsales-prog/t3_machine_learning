@@ -2,6 +2,9 @@
 
 Backend HTTP con FastAPI y OpenCV. Las imágenes se reciben como `multipart/form-data`,
 se procesan en memoria y se detectan rostros con Haar Cascade.
+COMPUTER VISION
+URL FRONTEND VERCEL: https://computervision-umber.vercel.app
+URL BACKEND RENDER : https://t3-machine-learning.onrender.com/
 
 ## Estructura
 
@@ -88,9 +91,7 @@ Respuesta esperada:
   "count": 1,
   "image_width": 640,
   "image_height": 480,
-  "faces": [
-    { "x": 180, "y": 72, "width": 126, "height": 126 }
-  ]
+  "faces": [{ "x": 180, "y": 72, "width": 126, "height": 126 }]
 }
 ```
 
